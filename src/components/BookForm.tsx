@@ -1,0 +1,279 @@
+import { useState } from 'react'
+import type { Book, BookInput, BookStatus } from '../types/book'
+import { STATUS_LABELS } from '../types/book'
+import type { OpenLibraryResult } from '../lib/openLibrary'
+import { BookSearch } from './BookSearch'
+import { RatingStars } from './RatingStars'
+import { ActionButton } from './ActionButton'
+import { SagaSelect } from './SagaSelect'
+
+interface Props {
+  initial?: Book | null
+  defaultStatus: BookStatus
+  /** Sagas existentes para elegir y evitar typos. */
+  sagas: string[]
+  saving: boolean
+  onClose: () => void
+  onSubmit: (input: BookInput) => void
+}
+
+function emptyInput(status: BookStatus): BookInput {
+  return {
+    title: '',
+    author: null,
+    publisher: null,
+    status,
+    position: null,
+    rating: null,
+    saga_name: null,
+    saga_volume: null,
+    missing_prev: false,
+    buy_reason: status === 'want_to_buy' ? 'new' : null,
+    cover_url: null,
+    isbn: null,
+    notes: null,
+  }
+}
+
+// Solo convierte vacío -> null. NO recorta mientras se escribe (si no, no
+// podrías teclear espacios). El trim final se hace al guardar.
+const emptyToNull = (v: string) => (v === '' ? null : v)
+const trimOrNull = (v: string | null) => {
+  const t = v?.trim() ?? ''
+  return t === '' ? null : t
+}
+
+const inputClass =
+  'w-full rounded-md border border-muted/40 bg-white px-3 py-2 text-sm outline-none focus:border-shelf focus:ring-1 focus:ring-shelf'
+
+export function BookForm({ initial, defaultStatus, sagas, saving, onClose, onSubmit }: Props) {
+  const [form, setForm] = useState<BookInput>(() =>
+    initial
+      ? {
+          title: initial.title,
+          author: initial.author,
+          publisher: initial.publisher,
+          status: initial.status,
+          position: initial.position,
+          rating: initial.rating,
+          saga_name: initial.saga_name,
+          saga_volume: initial.saga_volume,
+          missing_prev: initial.missing_prev,
+          buy_reason: initial.buy_reason,
+          cover_url: initial.cover_url,
+          isbn: initial.isbn,
+          notes: initial.notes,
+        }
+      : emptyInput(defaultStatus),
+  )
+
+  const set = <K extends keyof BookInput>(key: K, value: BookInput[K]) =>
+    setForm((f) => ({ ...f, [key]: value }))
+
+  const prefill = (r: OpenLibraryResult) =>
+    setForm((f) => ({
+      ...f,
+      title: r.title,
+      author: r.author,
+      publisher: r.publisher,
+      cover_url: r.coverUrl,
+      isbn: r.isbn,
+    }))
+
+  const handleSubmit = (e: React.SyntheticEvent) => {
+    e.preventDefault()
+    if (!form.title.trim()) return
+    const saga_name = trimOrNull(form.saga_name)
+    onSubmit({
+      ...form,
+      title: form.title.trim(),
+      author: trimOrNull(form.author),
+      publisher: trimOrNull(form.publisher),
+      saga_name,
+      saga_volume: saga_name ? form.saga_volume : null,
+      missing_prev: saga_name ? form.missing_prev : false,
+      isbn: trimOrNull(form.isbn),
+      cover_url: trimOrNull(form.cover_url),
+      notes: trimOrNull(form.notes),
+      buy_reason: form.status === 'want_to_buy' ? form.buy_reason : null,
+      rating: form.status === 'read' ? form.rating : null,
+    })
+  }
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-0 sm:items-center sm:p-4"
+      onClick={onClose}
+    >
+      <div
+        className="flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl bg-paper shadow-xl sm:rounded-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <header className="flex items-center justify-between border-b border-muted/20 px-5 py-3">
+          <h2 className="font-serif text-lg font-semibold text-ink">
+            {initial ? 'Editar libro' : 'Agregar libro'}
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Cerrar"
+            className="rounded-md px-2 py-1 text-xl leading-none text-ink/50 hover:bg-ink/5"
+          >
+            ×
+          </button>
+        </header>
+
+        <form onSubmit={handleSubmit} className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
+          {!initial && <BookSearch onSelect={prefill} />}
+
+          <div>
+            <label className="mb-1 block text-sm font-medium text-ink">Título *</label>
+            <input
+              className={inputClass}
+              value={form.title}
+              onChange={(e) => set('title', e.target.value)}
+              required
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-sm font-medium text-ink">Autor</label>
+              <input
+                className={inputClass}
+                value={form.author ?? ''}
+                onChange={(e) => set('author', emptyToNull(e.target.value))}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-sm font-medium text-ink">Editorial</label>
+              <input
+                className={inputClass}
+                value={form.publisher ?? ''}
+                onChange={(e) => set('publisher', emptyToNull(e.target.value))}
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-sm font-medium text-ink">Sección</label>
+            <select
+              className={inputClass}
+              value={form.status}
+              onChange={(e) => set('status', e.target.value as BookStatus)}
+            >
+              {(Object.keys(STATUS_LABELS) as BookStatus[]).map((s) => (
+                <option key={s} value={s}>
+                  {STATUS_LABELS[s]}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {form.status === 'read' && (
+            <div>
+              <label className="mb-1 block text-sm font-medium text-ink">Calificación</label>
+              <RatingStars value={form.rating} onChange={(v) => set('rating', v)} />
+            </div>
+          )}
+
+          {form.status === 'want_to_buy' && (
+            <div>
+              <label className="mb-1 block text-sm font-medium text-ink">Motivo</label>
+              <select
+                className={inputClass}
+                value={form.buy_reason ?? 'new'}
+                onChange={(e) => set('buy_reason', e.target.value as 'saga' | 'new')}
+              >
+                <option value="new">Libro nuevo</option>
+                <option value="saga">Completar saga</option>
+              </select>
+            </div>
+          )}
+
+          <fieldset className="rounded-md border border-muted/30 p-3">
+            <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-muted">
+              Saga (opcional)
+            </legend>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="sm:col-span-2">
+                <label className="mb-1 block text-sm font-medium text-ink">Saga</label>
+                <SagaSelect
+                  value={form.saga_name}
+                  options={sagas}
+                  onChange={(v) => set('saga_name', v)}
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-sm font-medium text-ink">Tomo Nº</label>
+                <input
+                  type="number"
+                  min={1}
+                  className={inputClass}
+                  value={form.saga_volume ?? ''}
+                  onChange={(e) =>
+                    set('saga_volume', e.target.value === '' ? null : Number(e.target.value))
+                  }
+                />
+              </div>
+            </div>
+            {form.saga_name && (
+              <label className="mt-2 flex items-center gap-2 text-sm text-ink">
+                <input
+                  type="checkbox"
+                  checked={form.missing_prev}
+                  onChange={(e) => set('missing_prev', e.target.checked)}
+                  className="h-4 w-4 rounded border-muted accent-shelf"
+                />
+                Me falta el tomo anterior de esta saga
+              </label>
+            )}
+          </fieldset>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-sm font-medium text-ink">ISBN</label>
+              <input
+                className={inputClass}
+                value={form.isbn ?? ''}
+                onChange={(e) => set('isbn', emptyToNull(e.target.value))}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-sm font-medium text-ink">URL de portada</label>
+              <input
+                className={inputClass}
+                value={form.cover_url ?? ''}
+                onChange={(e) => set('cover_url', emptyToNull(e.target.value))}
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-sm font-medium text-ink">Notas</label>
+            <textarea
+              className={inputClass}
+              rows={2}
+              value={form.notes ?? ''}
+              onChange={(e) => set('notes', emptyToNull(e.target.value))}
+            />
+          </div>
+        </form>
+
+        <footer className="flex justify-end gap-2 border-t border-muted/20 px-5 py-3">
+          <ActionButton onClick={onClose} className="px-4 py-2 text-sm">
+            Cancelar
+          </ActionButton>
+          <ActionButton
+            variant="primary"
+            onClick={handleSubmit}
+            disabled={saving || !form.title.trim()}
+            className="px-4 py-2 text-sm"
+          >
+            {saving ? 'Guardando…' : 'Guardar'}
+          </ActionButton>
+        </footer>
+      </div>
+    </div>
+  )
+}
