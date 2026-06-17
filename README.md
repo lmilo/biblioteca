@@ -102,6 +102,39 @@ pnpm build && pnpm preview
 2. Agrega `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` en *Environment Variables*.
 3. **Deploy**. Cada `git push` redepliega solo.
 
+## 🔑 Activar la v2.0 (cuentas + multiusuario)
+
+> El orden importa: la migración SQL cambia las políticas de acceso. Si la corres **antes** de
+> desplegar el frontend nuevo, la v1.0 abierta deja de funcionar. Haz los pasos en este orden.
+
+### 1. Configurar Supabase Auth (Dashboard)
+
+Autenticación por **correo + contraseña** (sin envío de correos → no requiere dominio ni SMTP):
+
+- **Authentication → Providers → Email**: *Enabled*, y **desactiva "Confirm email"** (el usuario
+  queda activo al instante, sin correo de confirmación).
+- **Authentication → URL Configuration → Site URL**: `https://biblioteca-digital-dusky.vercel.app`.
+
+> Sin verificación de correo no hay recuperación de contraseña (ese flujo necesita enviar email).
+> Si en el futuro consigues un dominio, puedes añadir SMTP y activar magic link / reset.
+
+### 2. Desplegar el frontend v2.0
+
+`git push` → Vercel redespliega. La app ahora pide login.
+
+### 3. Correr la migración
+
+En **SQL Editor**, ejecuta [`supabase/02_auth_multiuser.sql`](./supabase/02_auth_multiuser.sql)
+(agrega `user_id`, la tabla `profiles`, el trigger y las políticas RLS por usuario).
+
+### 4. Iniciar sesión y migrar tu biblioteca
+
+1. Entra con tu correo (magic link) y elige tu usuario.
+2. En **SQL Editor**, ejecuta [`supabase/03_migrate_v1_data.sql`](./supabase/03_migrate_v1_data.sql)
+   reemplazando el email por el tuyo. Eso asigna los libros de la v1.0 a tu cuenta.
+
+Verifica con `select count(*) from books where user_id is null;` → debe dar **0**.
+
 ## 🗂 Estructura
 
 ```

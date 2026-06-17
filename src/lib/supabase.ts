@@ -14,7 +14,11 @@ if (!isSupabaseConfigured) {
 
 // Cliente único. Si no hay credenciales usamos placeholders para no romper el
 // import; las llamadas fallarán y la UI mostrará el aviso de configuración.
-export const supabase = createClient(
-  url ?? 'http://localhost:54321',
-  anonKey ?? 'public-anon-key',
-)
+export const supabase = createClient(url ?? 'http://localhost:54321', anonKey ?? 'public-anon-key', {
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true,
+    // Captura el token del magic link cuando el usuario vuelve desde el correo.
+    detectSessionInUrl: true,
+  },
+})
