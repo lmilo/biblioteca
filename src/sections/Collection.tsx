@@ -11,16 +11,25 @@ interface Props {
 }
 
 type Filter = 'all' | 'read' | 'to_read'
+type FormatFilter = 'all' | 'physical' | 'digital'
 
 /** Inventario completo: lo que se posee físicamente (leídos + por leer). */
 export function Collection({ books, onEdit, onDelete }: Props) {
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<Filter>('all')
+  const [formatFilter, setFormatFilter] = useState<FormatFilter>('all')
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
     return books
       .filter((b) => (filter === 'all' ? true : b.status === filter))
+      .filter((b) =>
+        formatFilter === 'all'
+          ? true
+          : formatFilter === 'physical'
+            ? b.format !== 'digital'
+            : b.format !== 'physical',
+      )
       .filter((b) =>
         q === ''
           ? true
@@ -29,7 +38,7 @@ export function Collection({ books, onEdit, onDelete }: Props) {
               .some((field) => (field as string).toLowerCase().includes(q)),
       )
       .sort((a, b) => a.title.localeCompare(b.title, 'es'))
-  }, [books, query, filter])
+  }, [books, query, filter, formatFilter])
 
   const readCount = books.filter((b) => b.status === 'read').length
 
@@ -55,6 +64,19 @@ export function Collection({ books, onEdit, onDelete }: Props) {
             </ActionButton>
           ))}
         </div>
+      </div>
+
+      <div className="mb-3 flex gap-1">
+        {(['all', 'physical', 'digital'] as FormatFilter[]).map((f) => (
+          <ActionButton
+            key={f}
+            variant={formatFilter === f ? 'primary' : 'ghost'}
+            onClick={() => setFormatFilter(f)}
+            className="px-3 py-1.5"
+          >
+            {f === 'all' ? 'Todo formato' : f === 'physical' ? 'Físicos' : 'Digitales'}
+          </ActionButton>
+        ))}
       </div>
 
       <p className="mb-3 text-sm text-muted">

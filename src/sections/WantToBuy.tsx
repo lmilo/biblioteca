@@ -3,6 +3,7 @@ import type { Book } from '../types/book'
 import { BookCard } from '../components/BookCard'
 import { ActionButton } from '../components/ActionButton'
 import { EmptyState } from '../components/EmptyState'
+import { RetailerLinks } from '../components/RetailerLinks'
 
 interface Props {
   books: Book[]
@@ -28,6 +29,7 @@ export function WantToBuy({ books, onEdit, onDelete, onBought }: Props) {
         <BookCard
           key={book.id}
           book={book}
+          extra={<RetailerLinks book={book} />}
           actions={
             <>
               <ActionButton variant="primary" onClick={() => onBought(book)}>

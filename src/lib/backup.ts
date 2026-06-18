@@ -30,5 +30,7 @@ export async function parseBackup(file: File): Promise<BookInput[]> {
     cover_url: b.cover_url ?? null,
     isbn: b.isbn ?? null,
     notes: b.notes ?? null,
+    format: b.format ?? 'physical',
+    ebook_url: b.ebook_url ?? null,
   })) as BookInput[]
 }

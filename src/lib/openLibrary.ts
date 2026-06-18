@@ -42,7 +42,11 @@ export async function searchBooks(
   if (!res.ok) throw new Error(`Open Library respondió ${res.status}`)
 
   const data: { docs: RawDoc[] } = await res.json()
-  return data.docs.map((doc) => ({
+  return data.docs.map(mapDoc)
+}
+
+function mapDoc(doc: RawDoc): OpenLibraryResult {
+  return {
     key: doc.key,
     title: doc.title ?? 'Sin título',
     author: doc.author_name?.[0] ?? null,
@@ -50,5 +54,24 @@ export async function searchBooks(
     coverUrl: doc.cover_i ? coverUrl(doc.cover_i) : null,
     isbn: doc.isbn?.[0] ?? null,
     year: doc.first_publish_year ?? null,
-  }))
+  }
+}
+
+/** Busca un libro por ISBN exacto (para el escáner de código de barras). */
+export async function getByIsbn(isbn: string, signal?: AbortSignal): Promise<OpenLibraryResult | null> {
+  const clean = isbn.replace(/[^0-9Xx]/g, '')
+  if (!clean) return null
+
+  const params = new URLSearchParams({
+    isbn: clean,
+    limit: '1',
+    fields: 'key,title,author_name,publisher,cover_i,isbn,first_publish_year',
+  })
+  const res = await fetch(`https://openlibrary.org/search.json?${params}`, { signal })
+  if (!res.ok) throw new Error(`Open Library respondió ${res.status}`)
+
+  const data: { docs: RawDoc[] } = await res.json()
+  const doc = data.docs[0]
+  if (!doc) return { key: `isbn:${clean}`, title: '', author: null, publisher: null, coverUrl: null, isbn: clean, year: null }
+  return { ...mapDoc(doc), isbn: doc.isbn?.[0] ?? clean }
 }

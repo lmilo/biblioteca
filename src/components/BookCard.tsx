@@ -13,9 +13,11 @@ interface Props {
   actions?: ReactNode
   /** Muestra un pill con el estado (útil en la vista de colección). */
   showStatus?: boolean
+  /** Contenido extra bajo los badges (p. ej. enlaces a librerías). */
+  extra?: ReactNode
 }
 
-export function BookCard({ book, position, dragHandle, actions, showStatus }: Props) {
+export function BookCard({ book, position, dragHandle, actions, showStatus, extra }: Props) {
   return (
     <article className="flex gap-3 rounded-lg bg-card p-3 shadow-book transition-shadow hover:shadow-book-hover">
       {dragHandle}
@@ -73,7 +75,24 @@ export function BookCard({ book, position, dragHandle, actions, showStatus }: Pr
           {book.status === 'read' && book.rating != null && (
             <RatingStars value={book.rating} size="sm" />
           )}
+          {book.format !== 'physical' && (
+            <span className="rounded-full bg-violet-100 px-2 py-0.5 text-xs font-medium text-violet-800">
+              {book.format === 'both' ? 'Físico + Digital' : 'Digital'}
+            </span>
+          )}
+          {book.ebook_url && (
+            <a
+              href={book.ebook_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full border border-violet-300 px-2 py-0.5 text-xs font-medium text-violet-700 hover:bg-violet-50"
+            >
+              Abrir ebook ↗
+            </a>
+          )}
         </div>
+
+        {extra && <div className="mt-2">{extra}</div>}
       </div>
 
       {actions && <div className="flex shrink-0 flex-col items-end gap-1">{actions}</div>}

@@ -1,11 +1,18 @@
-import { useState } from 'react'
-import type { Book, BookInput, BookStatus } from '../types/book'
-import { STATUS_LABELS } from '../types/book'
+import { lazy, Suspense, useState } from 'react'
+import type { Book, BookInput, BookStatus, BookFormat } from '../types/book'
+import { STATUS_LABELS, FORMAT_LABELS } from '../types/book'
 import type { OpenLibraryResult } from '../lib/openLibrary'
+import { getByIsbn } from '../lib/openLibrary'
 import { BookSearch } from './BookSearch'
+
+// Carga diferida: @zxing es pesado y solo se necesita al escanear.
+const IsbnScanner = lazy(() =>
+  import('./IsbnScanner').then((m) => ({ default: m.IsbnScanner })),
+)
 import { RatingStars } from './RatingStars'
 import { ActionButton } from './ActionButton'
 import { SagaSelect } from './SagaSelect'
+import { SynopsisPreview } from './SynopsisPreview'
 
 interface Props {
   initial?: Book | null
@@ -32,6 +39,8 @@ function emptyInput(status: BookStatus): BookInput {
     cover_url: null,
     isbn: null,
     notes: null,
+    format: 'physical',
+    ebook_url: null,
   }
 }
 
@@ -63,12 +72,17 @@ export function BookForm({ initial, defaultStatus, sagas, saving, onClose, onSub
           cover_url: initial.cover_url,
           isbn: initial.isbn,
           notes: initial.notes,
+          format: initial.format,
+          ebook_url: initial.ebook_url,
         }
       : emptyInput(defaultStatus),
   )
 
   const set = <K extends keyof BookInput>(key: K, value: BookInput[K]) =>
     setForm((f) => ({ ...f, [key]: value }))
+
+  const [scannerOpen, setScannerOpen] = useState(false)
+  const [scanning, setScanning] = useState(false)
 
   const prefill = (r: OpenLibraryResult) =>
     setForm((f) => ({
@@ -79,6 +93,20 @@ export function BookForm({ initial, defaultStatus, sagas, saving, onClose, onSub
       cover_url: r.coverUrl,
       isbn: r.isbn,
     }))
+
+  const handleScan = async (isbn: string) => {
+    setScannerOpen(false)
+    setScanning(true)
+    try {
+      const r = await getByIsbn(isbn)
+      if (r?.title) prefill(r)
+      else set('isbn', isbn)
+    } catch {
+      set('isbn', isbn)
+    } finally {
+      setScanning(false)
+    }
+  }
 
   const handleSubmit = (e: React.SyntheticEvent) => {
     e.preventDefault()
@@ -97,6 +125,7 @@ export function BookForm({ initial, defaultStatus, sagas, saving, onClose, onSub
       notes: trimOrNull(form.notes),
       buy_reason: form.status === 'want_to_buy' ? form.buy_reason : null,
       rating: form.status === 'read' ? form.rating : null,
+      ebook_url: form.format === 'physical' ? null : trimOrNull(form.ebook_url),
     })
   }
 
@@ -124,7 +153,18 @@ export function BookForm({ initial, defaultStatus, sagas, saving, onClose, onSub
         </header>
 
         <form onSubmit={handleSubmit} className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
-          {!initial && <BookSearch onSelect={prefill} />}
+          {!initial && (
+            <>
+              <BookSearch onSelect={prefill} />
+              <ActionButton
+                onClick={() => setScannerOpen(true)}
+                disabled={scanning}
+                className="w-full border border-shelf/30 py-2 text-sm text-shelf"
+              >
+                {scanning ? 'Buscando por ISBN…' : '📷 Escanear ISBN'}
+              </ActionButton>
+            </>
+          )}
 
           <div>
             <label className="mb-1 block text-sm font-medium text-ink">Título *</label>
@@ -249,6 +289,34 @@ export function BookForm({ initial, defaultStatus, sagas, saving, onClose, onSub
             </div>
           </div>
 
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-sm font-medium text-ink">Formato</label>
+              <select
+                className={inputClass}
+                value={form.format}
+                onChange={(e) => set('format', e.target.value as BookFormat)}
+              >
+                {(Object.keys(FORMAT_LABELS) as BookFormat[]).map((f) => (
+                  <option key={f} value={f}>
+                    {FORMAT_LABELS[f]}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {form.format !== 'physical' && (
+              <div>
+                <label className="mb-1 block text-sm font-medium text-ink">Link del ebook</label>
+                <input
+                  className={inputClass}
+                  placeholder="https://…"
+                  value={form.ebook_url ?? ''}
+                  onChange={(e) => set('ebook_url', emptyToNull(e.target.value))}
+                />
+              </div>
+            )}
+          </div>
+
           <div>
             <label className="mb-1 block text-sm font-medium text-ink">Notas</label>
             <textarea
@@ -258,6 +326,8 @@ export function BookForm({ initial, defaultStatus, sagas, saving, onClose, onSub
               onChange={(e) => set('notes', emptyToNull(e.target.value))}
             />
           </div>
+
+          <SynopsisPreview isbn={form.isbn} title={form.title} author={form.author} />
         </form>
 
         <footer className="flex justify-end gap-2 border-t border-muted/20 px-5 py-3">
@@ -274,6 +344,12 @@ export function BookForm({ initial, defaultStatus, sagas, saving, onClose, onSub
           </ActionButton>
         </footer>
       </div>
+
+      {scannerOpen && (
+        <Suspense fallback={null}>
+          <IsbnScanner onDetected={handleScan} onClose={() => setScannerOpen(false)} />
+        </Suspense>
+      )}
     </div>
   )
 }
