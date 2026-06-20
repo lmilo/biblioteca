@@ -8,13 +8,14 @@ interface Props {
   books: Book[]
   onEdit: (book: Book) => void
   onDelete: (book: Book) => void
+  onShare: (book: Book) => void
 }
 
 type Filter = 'all' | 'read' | 'to_read'
 type FormatFilter = 'all' | 'physical' | 'digital'
 
 /** Inventario completo: lo que se posee físicamente (leídos + por leer). */
-export function Collection({ books, onEdit, onDelete }: Props) {
+export function Collection({ books, onEdit, onDelete, onShare }: Props) {
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<Filter>('all')
   const [formatFilter, setFormatFilter] = useState<FormatFilter>('all')
@@ -95,6 +96,7 @@ export function Collection({ books, onEdit, onDelete }: Props) {
               showStatus
               actions={
                 <>
+                  <ActionButton onClick={() => onShare(book)}>Compartir</ActionButton>
                   <ActionButton onClick={() => onEdit(book)}>Editar</ActionButton>
                   <ActionButton variant="danger" onClick={() => onDelete(book)}>
                     Borrar

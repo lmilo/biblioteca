@@ -12,6 +12,7 @@ import { BookForm } from './components/BookForm'
 import { RateModal } from './components/RateModal'
 import { ConfirmModal } from './components/ConfirmModal'
 import { AccountPanel } from './components/AccountPanel'
+import { ShareModal } from './components/ShareModal'
 import { ToRead } from './sections/ToRead'
 import { Read } from './sections/Read'
 import { WantToBuy } from './sections/WantToBuy'
@@ -34,6 +35,7 @@ export function Library({ userId, email }: Props) {
   const [editing, setEditing] = useState<Book | null>(null)
   const [rateBook, setRateBook] = useState<Book | null>(null)
   const [deleteBook, setDeleteBook] = useState<Book | null>(null)
+  const [shareBook, setShareBook] = useState<Book | null>(null)
   const [pendingImport, setPendingImport] = useState<BookInput[] | null>(null)
   const [accountOpen, setAccountOpen] = useState(false)
   const [deletingAccount, setDeletingAccount] = useState(false)
@@ -183,10 +185,13 @@ export function Library({ userId, email }: Props) {
                 onEdit={openEdit}
                 onDelete={setDeleteBook}
                 onMarkRead={setRateBook}
+                onShare={setShareBook}
                 onReorder={(ordered) => m.reorder.mutate(ordered)}
               />
             )}
-            {tab === 'read' && <Read books={read} onEdit={openEdit} onDelete={setDeleteBook} />}
+            {tab === 'read' && (
+              <Read books={read} onEdit={openEdit} onDelete={setDeleteBook} onShare={setShareBook} />
+            )}
             {tab === 'want_to_buy' && (
               <WantToBuy
                 books={wantToBuy}
@@ -196,7 +201,12 @@ export function Library({ userId, email }: Props) {
               />
             )}
             {tab === 'collection' && (
-              <Collection books={collection} onEdit={openEdit} onDelete={setDeleteBook} />
+              <Collection
+                books={collection}
+                onEdit={openEdit}
+                onDelete={setDeleteBook}
+                onShare={setShareBook}
+              />
             )}
           </>
         )}
@@ -207,6 +217,7 @@ export function Library({ userId, email }: Props) {
           initial={editing}
           defaultStatus={defaultStatus}
           sagas={sagas}
+          userId={userId}
           saving={m.create.isPending || m.update.isPending}
           onClose={() => setFormOpen(false)}
           onSubmit={handleSubmit}
@@ -256,6 +267,8 @@ export function Library({ userId, email }: Props) {
           onConfirm={confirmImport}
         />
       )}
+
+      {shareBook && <ShareModal book={shareBook} onClose={() => setShareBook(null)} />}
 
       {accountOpen && (
         <AccountPanel

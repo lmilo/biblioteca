@@ -13,12 +13,15 @@ import { RatingStars } from './RatingStars'
 import { ActionButton } from './ActionButton'
 import { SagaSelect } from './SagaSelect'
 import { SynopsisPreview } from './SynopsisPreview'
+import { uploadCover } from '../lib/storage'
 
 interface Props {
   initial?: Book | null
   defaultStatus: BookStatus
   /** Sagas existentes para elegir y evitar typos. */
   sagas: string[]
+  /** Para subir la foto de portada a su carpeta en Storage. */
+  userId: string
   saving: boolean
   onClose: () => void
   onSubmit: (input: BookInput) => void
@@ -55,7 +58,15 @@ const trimOrNull = (v: string | null) => {
 const inputClass =
   'w-full rounded-md border border-muted/40 bg-white px-3 py-2 text-sm outline-none focus:border-shelf focus:ring-1 focus:ring-shelf'
 
-export function BookForm({ initial, defaultStatus, sagas, saving, onClose, onSubmit }: Props) {
+export function BookForm({
+  initial,
+  defaultStatus,
+  sagas,
+  userId,
+  saving,
+  onClose,
+  onSubmit,
+}: Props) {
   const [form, setForm] = useState<BookInput>(() =>
     initial
       ? {
@@ -83,6 +94,24 @@ export function BookForm({ initial, defaultStatus, sagas, saving, onClose, onSub
 
   const [scannerOpen, setScannerOpen] = useState(false)
   const [scanning, setScanning] = useState(false)
+  const [uploading, setUploading] = useState(false)
+  const [uploadError, setUploadError] = useState<string | null>(null)
+
+  const handlePhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    setUploading(true)
+    setUploadError(null)
+    try {
+      const url = await uploadCover(file, userId)
+      set('cover_url', url)
+    } catch {
+      setUploadError('No se pudo subir la foto. ¿Corriste la migración de Storage?')
+    } finally {
+      setUploading(false)
+    }
+  }
 
   const prefill = (r: OpenLibraryResult) =>
     setForm((f) => ({
@@ -280,12 +309,25 @@ export function BookForm({ initial, defaultStatus, sagas, saving, onClose, onSub
               />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-ink">URL de portada</label>
+              <label className="mb-1 block text-sm font-medium text-ink">Portada</label>
               <input
                 className={inputClass}
+                placeholder="URL de portada"
                 value={form.cover_url ?? ''}
                 onChange={(e) => set('cover_url', emptyToNull(e.target.value))}
               />
+              <label className="mt-1.5 inline-flex cursor-pointer items-center gap-1 text-sm font-medium text-shelf hover:text-shelf-dark">
+                <input
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  className="hidden"
+                  onChange={handlePhoto}
+                  disabled={uploading}
+                />
+                {uploading ? 'Subiendo…' : '📷 Tomar / subir foto'}
+              </label>
+              {uploadError && <p className="mt-1 text-xs text-red-600">{uploadError}</p>}
             </div>
           </div>
 

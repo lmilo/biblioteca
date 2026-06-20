@@ -22,10 +22,11 @@ interface Props {
   onEdit: (book: Book) => void
   onDelete: (book: Book) => void
   onMarkRead: (book: Book) => void
+  onShare: (book: Book) => void
   onReorder: (orderedToRead: Book[]) => void
 }
 
-export function ToRead({ books, onEdit, onDelete, onMarkRead, onReorder }: Props) {
+export function ToRead({ books, onEdit, onDelete, onMarkRead, onShare, onReorder }: Props) {
   const rows = useMemo(() => buildToReadRows(books), [books])
   const rowIds = useMemo(() => rows.map((r) => r.id), [rows])
 
@@ -48,6 +49,7 @@ export function ToRead({ books, onEdit, onDelete, onMarkRead, onReorder }: Props
       <ActionButton variant="primary" onClick={() => onMarkRead(book)}>
         Leído
       </ActionButton>
+      <ActionButton onClick={() => onShare(book)}>Compartir</ActionButton>
       <ActionButton onClick={() => onEdit(book)}>Editar</ActionButton>
       <ActionButton variant="danger" onClick={() => onDelete(book)}>
         Borrar
