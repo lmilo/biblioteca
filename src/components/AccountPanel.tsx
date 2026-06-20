@@ -5,13 +5,19 @@ import { ConfirmModal } from './ConfirmModal'
 interface Props {
   email: string
   displayName: string | null
+  username: string | null
   savingName: boolean
+  savingUsername: boolean
+  usernameError: string | null
   deleting: boolean
   onSaveName: (name: string) => void
+  onSaveUsername: (username: string) => void
   onSignOut: () => void
   onDeleteAccount: () => void
   onClose: () => void
 }
+
+const USERNAME_RE = /^[a-z0-9_]{3,20}$/
 
 const inputClass =
   'w-full rounded-md border border-muted/40 bg-white px-3 py-2 text-sm outline-none focus:border-shelf focus:ring-1 focus:ring-shelf'
@@ -19,17 +25,26 @@ const inputClass =
 export function AccountPanel({
   email,
   displayName,
+  username,
   savingName,
+  savingUsername,
+  usernameError,
   deleting,
   onSaveName,
+  onSaveUsername,
   onSignOut,
   onDeleteAccount,
   onClose,
 }: Props) {
   const [name, setName] = useState(displayName ?? '')
+  const [user, setUser] = useState(username ?? '')
   const [confirmingDelete, setConfirmingDelete] = useState(false)
 
   const nameChanged = name.trim() !== (displayName ?? '').trim()
+  const normalizedUser = user.trim().toLowerCase()
+  const userValid = USERNAME_RE.test(normalizedUser)
+  const userChanged = normalizedUser !== (username ?? '')
+  const publicUrl = username ? `${window.location.origin}/u/${username}` : null
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-0 sm:items-center sm:p-4" onClick={onClose}>
@@ -73,6 +88,46 @@ export function AccountPanel({
                 {savingName ? '…' : 'Guardar'}
               </ActionButton>
             </div>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-sm font-medium text-ink">
+              Usuario (para tu biblioteca pública)
+            </label>
+            <div className="flex gap-2">
+              <div className="flex flex-1 items-center rounded-md border border-muted/40 bg-white px-3">
+                <span className="text-sm text-muted">@</span>
+                <input
+                  className="w-full border-0 bg-transparent px-1 py-2 text-sm outline-none"
+                  value={user}
+                  onChange={(e) => setUser(e.target.value)}
+                  placeholder="tu_usuario"
+                />
+              </div>
+              <ActionButton
+                variant="primary"
+                disabled={!userValid || !userChanged || savingUsername}
+                onClick={() => onSaveUsername(normalizedUser)}
+                className="shrink-0 px-4 py-2 text-sm"
+              >
+                {savingUsername ? '…' : 'Guardar'}
+              </ActionButton>
+            </div>
+            {usernameError ? (
+              <p className="mt-1 text-xs text-red-600">{usernameError}</p>
+            ) : (
+              <p className="mt-1 text-xs text-muted">3–20: minúsculas, números y guion bajo.</p>
+            )}
+            {publicUrl && (
+              <a
+                href={publicUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-1.5 inline-block text-sm text-shelf underline hover:text-shelf-dark"
+              >
+                Ver mi biblioteca pública ↗
+              </a>
+            )}
           </div>
 
           <div className="border-t border-muted/20 pt-4">

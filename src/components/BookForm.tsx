@@ -45,6 +45,7 @@ function emptyInput(status: BookStatus): BookInput {
     format: 'physical',
     ebook_url: null,
     finished_at: null,
+    is_public: false,
   }
 }
 
@@ -87,6 +88,7 @@ export function BookForm({
           format: initial.format,
           ebook_url: initial.ebook_url,
           finished_at: initial.finished_at,
+          is_public: initial.is_public,
         }
       : emptyInput(defaultStatus),
   )
@@ -386,6 +388,16 @@ export function BookForm({
               onChange={(e) => set('notes', emptyToNull(e.target.value))}
             />
           </div>
+
+          <label className="flex items-center gap-2 text-sm text-ink">
+            <input
+              type="checkbox"
+              checked={form.is_public}
+              onChange={(e) => set('is_public', e.target.checked)}
+              className="h-4 w-4 rounded border-muted accent-shelf"
+            />
+            Mostrar en mi biblioteca pública
+          </label>
 
           <SynopsisPreview isbn={form.isbn} title={form.title} author={form.author} />
         </form>

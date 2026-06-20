@@ -59,6 +59,7 @@ export function SharedBook() {
       format: 'physical',
       ebook_url: null,
       finished_at: null,
+      is_public: false,
     }
     create.mutate(input, { onSuccess: () => setSaved(true) })
   }

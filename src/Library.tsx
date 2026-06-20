@@ -30,6 +30,23 @@ export function Library({ userId, email }: Props) {
   const m = useBookMutations()
   const { profile, update: updateProfile } = useProfile(userId)
   const displayName = profile?.display_name ?? null
+  const username = profile?.username ?? null
+  const [usernameError, setUsernameError] = useState<string | null>(null)
+
+  const saveUsername = (value: string) => {
+    setUsernameError(null)
+    updateProfile.mutate(
+      { username: value },
+      {
+        onError: (err) => {
+          const code = (err as { code?: string }).code
+          setUsernameError(
+            code === '23505' ? 'Ese usuario ya está tomado, prueba otro.' : 'No se pudo guardar.',
+          )
+        },
+      },
+    )
+  }
 
   const [tab, setTab] = useState<Tab>('to_read')
   const [formOpen, setFormOpen] = useState(false)
@@ -277,9 +294,13 @@ export function Library({ userId, email }: Props) {
         <AccountPanel
           email={email}
           displayName={displayName}
+          username={username}
           savingName={updateProfile.isPending}
+          savingUsername={updateProfile.isPending}
+          usernameError={usernameError}
           deleting={deletingAccount}
           onSaveName={(name) => updateProfile.mutate({ display_name: name || null })}
+          onSaveUsername={saveUsername}
           onSignOut={signOut}
           onDeleteAccount={deleteAccount}
           onClose={() => setAccountOpen(false)}

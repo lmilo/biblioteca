@@ -20,6 +20,7 @@ export interface Book {
   format: BookFormat
   ebook_url: string | null
   finished_at: string | null
+  is_public: boolean
   created_at: string
 }
 
