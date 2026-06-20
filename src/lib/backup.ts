@@ -34,5 +34,6 @@ export async function parseBackup(file: File): Promise<BookInput[]> {
     ebook_url: b.ebook_url ?? null,
     finished_at: b.finished_at ?? null,
     is_public: Boolean(b.is_public),
+    tags: Array.isArray(b.tags) ? b.tags : [],
   })) as BookInput[]
 }

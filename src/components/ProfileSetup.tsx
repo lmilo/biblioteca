@@ -8,7 +8,7 @@ interface Props {
 }
 
 const inputClass =
-  'w-full rounded-md border border-muted/40 bg-white px-3 py-2 text-sm outline-none focus:border-shelf focus:ring-1 focus:ring-shelf'
+  'w-full rounded-md border border-muted/40 bg-field px-3 py-2 text-sm outline-none focus:border-shelf focus:ring-1 focus:ring-shelf'
 
 // Letras, números y guion bajo; 3–20 chars. Base para los perfiles públicos (Fase 2.1).
 const USERNAME_RE = /^[a-z0-9_]{3,20}$/
@@ -27,7 +27,7 @@ export function ProfileSetup({ saving, error, onSubmit }: Props) {
           Será tu identidad pública en la biblioteca (lo usaremos para compartir tu perfil).
         </p>
         <div className="mt-4">
-          <div className="flex items-center rounded-md border border-muted/40 bg-white px-3">
+          <div className="flex items-center rounded-md border border-muted/40 bg-field px-3">
             <span className="text-sm text-muted">@</span>
             <input
               autoFocus

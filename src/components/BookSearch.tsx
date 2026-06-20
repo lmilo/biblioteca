@@ -52,7 +52,7 @@ export function BookSearch({ onSelect }: Props) {
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder="Título, autor, ISBN…"
-        className="w-full rounded-md border border-muted/40 bg-white px-3 py-2 text-sm outline-none focus:border-shelf focus:ring-1 focus:ring-shelf"
+        className="w-full rounded-md border border-muted/40 bg-field px-3 py-2 text-sm outline-none focus:border-shelf focus:ring-1 focus:ring-shelf"
       />
 
       {loading && <p className="mt-2 text-sm text-muted">Buscando…</p>}

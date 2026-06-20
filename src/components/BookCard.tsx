@@ -90,6 +90,11 @@ export function BookCard({ book, position, dragHandle, actions, showStatus, extr
               Abrir ebook ↗
             </a>
           )}
+          {book.tags.map((tag) => (
+            <span key={tag} className="rounded-full bg-ink/5 px-2 py-0.5 text-xs text-ink/60">
+              #{tag}
+            </span>
+          ))}
         </div>
 
         {extra && <div className="mt-2">{extra}</div>}

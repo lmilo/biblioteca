@@ -4,6 +4,26 @@
 
 :root {
   color-scheme: light;
+  --paper: 245 239 230;
+  --ink: 43 33 24;
+  --shelf: 124 74 45;
+  --shelf-dark: 92 53 32;
+  --accent: 176 130 67;
+  --muted: 155 140 121;
+  --card: 255 250 242;
+  --field: 255 255 255;
+}
+
+.dark {
+  color-scheme: dark;
+  --paper: 26 22 18;
+  --ink: 237 228 214;
+  --shelf: 198 144 94;
+  --shelf-dark: 168 119 74;
+  --accent: 205 165 100;
+  --muted: 150 137 120;
+  --card: 42 34 28;
+  --field: 35 29 24;
 }
 
 html,

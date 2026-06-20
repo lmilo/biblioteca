@@ -21,6 +21,7 @@ export interface Book {
   ebook_url: string | null
   finished_at: string | null
   is_public: boolean
+  tags: string[]
   created_at: string
 }
 

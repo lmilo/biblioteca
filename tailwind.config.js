@@ -1,5 +1,8 @@
 /** @type {import('tailwindcss').Config} */
+const token = (name) => `rgb(var(--${name}) / <alpha-value>)`
+
 export default {
+  darkMode: 'class',
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
@@ -8,13 +11,14 @@ export default {
         sans: ['Inter', 'system-ui', 'sans-serif'],
       },
       colors: {
-        paper: '#f5efe6',
-        ink: '#2b2118',
-        shelf: '#7c4a2d',
-        'shelf-dark': '#5c3520',
-        accent: '#b08243',
-        muted: '#9b8c79',
-        card: '#fffaf2',
+        paper: token('paper'),
+        ink: token('ink'),
+        shelf: token('shelf'),
+        'shelf-dark': token('shelf-dark'),
+        accent: token('accent'),
+        muted: token('muted'),
+        card: token('card'),
+        field: token('field'),
       },
       boxShadow: {
         book: '0 1px 3px rgba(43, 33, 24, 0.12), 0 1px 2px rgba(43, 33, 24, 0.08)',

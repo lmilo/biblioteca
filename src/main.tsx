@@ -5,7 +5,10 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import App from './App'
 import { SharedBook } from './pages/SharedBook'
 import { PublicLibrary } from './pages/PublicLibrary'
+import { applyStoredTheme } from './hooks/useDarkMode'
 import './index.css'
+
+applyStoredTheme()
 
 const queryClient = new QueryClient({
   defaultOptions: {

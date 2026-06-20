@@ -20,7 +20,7 @@ interface Props {
 const USERNAME_RE = /^[a-z0-9_]{3,20}$/
 
 const inputClass =
-  'w-full rounded-md border border-muted/40 bg-white px-3 py-2 text-sm outline-none focus:border-shelf focus:ring-1 focus:ring-shelf'
+  'w-full rounded-md border border-muted/40 bg-field px-3 py-2 text-sm outline-none focus:border-shelf focus:ring-1 focus:ring-shelf'
 
 export function AccountPanel({
   email,
@@ -95,7 +95,7 @@ export function AccountPanel({
               Usuario (para tu biblioteca pública)
             </label>
             <div className="flex gap-2">
-              <div className="flex flex-1 items-center rounded-md border border-muted/40 bg-white px-3">
+              <div className="flex flex-1 items-center rounded-md border border-muted/40 bg-field px-3">
                 <span className="text-sm text-muted">@</span>
                 <input
                   className="w-full border-0 bg-transparent px-1 py-2 text-sm outline-none"

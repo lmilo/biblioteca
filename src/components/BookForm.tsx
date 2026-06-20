@@ -46,6 +46,7 @@ function emptyInput(status: BookStatus): BookInput {
     ebook_url: null,
     finished_at: null,
     is_public: false,
+    tags: [],
   }
 }
 
@@ -58,7 +59,7 @@ const trimOrNull = (v: string | null) => {
 }
 
 const inputClass =
-  'w-full rounded-md border border-muted/40 bg-white px-3 py-2 text-sm outline-none focus:border-shelf focus:ring-1 focus:ring-shelf'
+  'w-full rounded-md border border-muted/40 bg-field px-3 py-2 text-sm outline-none focus:border-shelf focus:ring-1 focus:ring-shelf'
 
 export function BookForm({
   initial,
@@ -89,12 +90,16 @@ export function BookForm({
           ebook_url: initial.ebook_url,
           finished_at: initial.finished_at,
           is_public: initial.is_public,
+          tags: initial.tags,
         }
       : emptyInput(defaultStatus),
   )
 
   const set = <K extends keyof BookInput>(key: K, value: BookInput[K]) =>
     setForm((f) => ({ ...f, [key]: value }))
+
+  // Texto crudo de etiquetas para no recortar comas mientras se escribe.
+  const [tagsText, setTagsText] = useState(() => (initial?.tags ?? []).join(', '))
 
   const [scannerOpen, setScannerOpen] = useState(false)
   const [scanning, setScanning] = useState(false)
@@ -386,6 +391,27 @@ export function BookForm({
               rows={2}
               value={form.notes ?? ''}
               onChange={(e) => set('notes', emptyToNull(e.target.value))}
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-sm font-medium text-ink">
+              Etiquetas (separadas por coma)
+            </label>
+            <input
+              className={inputClass}
+              placeholder="ficción, terror, colombiano…"
+              value={tagsText}
+              onChange={(e) => {
+                setTagsText(e.target.value)
+                set(
+                  'tags',
+                  e.target.value
+                    .split(',')
+                    .map((t) => t.trim())
+                    .filter(Boolean),
+                )
+              }}
             />
           </div>
 

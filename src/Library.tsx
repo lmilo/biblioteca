@@ -4,6 +4,7 @@ import { supabase } from './lib/supabase'
 import { useBooks } from './hooks/useBooks'
 import { useBookMutations } from './hooks/useBookMutations'
 import { useProfile } from './hooks/useProfile'
+import { useDarkMode } from './hooks/useDarkMode'
 import { exportBooks, parseBackup } from './lib/backup'
 import type { Book, BookInput, BookStatus } from './types/book'
 import { Tabs, type Tab } from './components/Tabs'
@@ -28,6 +29,7 @@ export function Library({ userId, email }: Props) {
   const qc = useQueryClient()
   const { data: books = [], isLoading, error } = useBooks()
   const m = useBookMutations()
+  const { dark, toggle: toggleDark } = useDarkMode()
   const { profile, update: updateProfile } = useProfile(userId)
   const displayName = profile?.display_name ?? null
   const username = profile?.username ?? null
@@ -163,6 +165,9 @@ export function Library({ userId, email }: Props) {
               />
               <ActionButton variant="primary" onClick={openAdd} className="px-3 py-1.5">
                 + Agregar
+              </ActionButton>
+              <ActionButton onClick={toggleDark} title={dark ? 'Modo claro' : 'Modo oscuro'}>
+                {dark ? '☀️' : '🌙'}
               </ActionButton>
               <ActionButton onClick={() => setAccountOpen(true)} title="Mi cuenta">
                 Cuenta

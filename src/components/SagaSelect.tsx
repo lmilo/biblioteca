@@ -9,7 +9,7 @@ interface Props {
 const NEW = '__new__'
 
 const inputClass =
-  'w-full rounded-md border border-muted/40 bg-white px-3 py-2 text-sm outline-none focus:border-shelf focus:ring-1 focus:ring-shelf'
+  'w-full rounded-md border border-muted/40 bg-field px-3 py-2 text-sm outline-none focus:border-shelf focus:ring-1 focus:ring-shelf'
 
 /**
  * Elige una saga existente para evitar typos que rompan el agrupamiento

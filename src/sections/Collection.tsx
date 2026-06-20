@@ -19,6 +19,12 @@ export function Collection({ books, onEdit, onDelete, onShare }: Props) {
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<Filter>('all')
   const [formatFilter, setFormatFilter] = useState<FormatFilter>('all')
+  const [tag, setTag] = useState<string | null>(null)
+
+  const allTags = useMemo(
+    () => [...new Set(books.flatMap((b) => b.tags))].sort((a, b) => a.localeCompare(b, 'es')),
+    [books],
+  )
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -31,6 +37,7 @@ export function Collection({ books, onEdit, onDelete, onShare }: Props) {
             ? b.format !== 'digital'
             : b.format !== 'physical',
       )
+      .filter((b) => (tag === null ? true : b.tags.includes(tag)))
       .filter((b) =>
         q === ''
           ? true
@@ -39,7 +46,7 @@ export function Collection({ books, onEdit, onDelete, onShare }: Props) {
               .some((field) => (field as string).toLowerCase().includes(q)),
       )
       .sort((a, b) => a.title.localeCompare(b.title, 'es'))
-  }, [books, query, filter, formatFilter])
+  }, [books, query, filter, formatFilter, tag])
 
   const readCount = books.filter((b) => b.status === 'read').length
 
@@ -51,7 +58,7 @@ export function Collection({ books, onEdit, onDelete, onShare }: Props) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Buscar por título, autor, editorial o saga…"
-          className="flex-1 rounded-md border border-muted/40 bg-white px-3 py-2 text-sm outline-none focus:border-shelf focus:ring-1 focus:ring-shelf"
+          className="flex-1 rounded-md border border-muted/40 bg-field px-3 py-2 text-sm outline-none focus:border-shelf focus:ring-1 focus:ring-shelf"
         />
         <div className="flex gap-1">
           {(['all', 'to_read', 'read'] as Filter[]).map((f) => (
@@ -79,6 +86,23 @@ export function Collection({ books, onEdit, onDelete, onShare }: Props) {
           </ActionButton>
         ))}
       </div>
+
+      {allTags.length > 0 && (
+        <div className="mb-3 flex flex-wrap gap-1.5">
+          {allTags.map((t) => (
+            <button
+              key={t}
+              type="button"
+              onClick={() => setTag(tag === t ? null : t)}
+              className={`rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${
+                tag === t ? 'bg-shelf text-paper' : 'bg-ink/5 text-ink/70 hover:bg-ink/10'
+              }`}
+            >
+              #{t}
+            </button>
+          ))}
+        </div>
+      )}
 
       <p className="mb-3 text-sm text-muted">
         {books.length} libros en tu biblioteca · {readCount} leídos · {books.length - readCount} por
