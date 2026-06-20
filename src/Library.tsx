@@ -17,6 +17,7 @@ import { ToRead } from './sections/ToRead'
 import { Read } from './sections/Read'
 import { WantToBuy } from './sections/WantToBuy'
 import { Collection } from './sections/Collection'
+import { Stats } from './sections/Stats'
 
 interface Props {
   userId: string
@@ -54,7 +55,7 @@ export function Library({ userId, email }: Props) {
     [books],
   )
 
-  const counts: Record<Tab, number> = {
+  const counts: Partial<Record<Tab, number>> = {
     to_read: toRead.length,
     read: read.length,
     want_to_buy: wantToBuy.length,
@@ -115,7 +116,8 @@ export function Library({ userId, email }: Props) {
   }
 
   const isEmpty = !isLoading && books.length === 0
-  const defaultStatus: BookStatus = tab === 'collection' ? 'to_read' : tab
+  const defaultStatus: BookStatus =
+    tab === 'collection' || tab === 'stats' ? 'to_read' : tab
 
   return (
     <div className="min-h-full">
@@ -208,6 +210,7 @@ export function Library({ userId, email }: Props) {
                 onShare={setShareBook}
               />
             )}
+            {tab === 'stats' && <Stats books={books} />}
           </>
         )}
       </main>

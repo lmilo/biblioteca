@@ -19,6 +19,7 @@ export interface Book {
   notes: string | null
   format: BookFormat
   ebook_url: string | null
+  finished_at: string | null
   created_at: string
 }
 

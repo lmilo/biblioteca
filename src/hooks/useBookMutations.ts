@@ -55,7 +55,7 @@ export function useBookMutations() {
     mutationFn: async ({ id, rating }: { id: string; rating: number }) => {
       const { error } = await supabase
         .from('books')
-        .update({ status: 'read', rating, position: null })
+        .update({ status: 'read', rating, position: null, finished_at: new Date().toISOString() })
         .eq('id', id)
       if (error) throw error
     },

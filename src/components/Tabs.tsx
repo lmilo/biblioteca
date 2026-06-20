@@ -1,18 +1,19 @@
 import type { BookStatus } from '../types/book'
 
-export type Tab = BookStatus | 'collection'
+export type Tab = BookStatus | 'collection' | 'stats'
 
 export const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'to_read', label: 'Por leer', icon: '📚' },
   { id: 'read', label: 'Leídos', icon: '✓' },
   { id: 'want_to_buy', label: 'Quiero comprar', icon: '🛒' },
   { id: 'collection', label: 'Colección', icon: '🏛' },
+  { id: 'stats', label: 'Stats', icon: '📊' },
 ]
 
 interface Props {
   active: Tab
   onChange: (tab: Tab) => void
-  counts: Record<Tab, number>
+  counts: Partial<Record<Tab, number>>
 }
 
 export function Tabs({ active, onChange, counts }: Props) {
@@ -31,13 +32,15 @@ export function Tabs({ active, onChange, counts }: Props) {
           >
             <span aria-hidden>{tab.icon}</span>
             <span>{tab.label}</span>
-            <span
-              className={`rounded-full px-1.5 text-xs ${
-                isActive ? 'bg-paper/20' : 'bg-ink/10'
-              }`}
-            >
-              {counts[tab.id]}
-            </span>
+            {counts[tab.id] !== undefined && (
+              <span
+                className={`rounded-full px-1.5 text-xs ${
+                  isActive ? 'bg-paper/20' : 'bg-ink/10'
+                }`}
+              >
+                {counts[tab.id]}
+              </span>
+            )}
           </button>
         )
       })}

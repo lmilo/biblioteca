@@ -44,6 +44,7 @@ function emptyInput(status: BookStatus): BookInput {
     notes: null,
     format: 'physical',
     ebook_url: null,
+    finished_at: null,
   }
 }
 
@@ -85,6 +86,7 @@ export function BookForm({
           notes: initial.notes,
           format: initial.format,
           ebook_url: initial.ebook_url,
+          finished_at: initial.finished_at,
         }
       : emptyInput(defaultStatus),
   )
@@ -154,6 +156,7 @@ export function BookForm({
       notes: trimOrNull(form.notes),
       buy_reason: form.status === 'want_to_buy' ? form.buy_reason : null,
       rating: form.status === 'read' ? form.rating : null,
+      finished_at: form.status === 'read' ? form.finished_at : null,
       ebook_url: form.format === 'physical' ? null : trimOrNull(form.ebook_url),
     })
   }
@@ -240,9 +243,24 @@ export function BookForm({
           </div>
 
           {form.status === 'read' && (
-            <div>
-              <label className="mb-1 block text-sm font-medium text-ink">Calificación</label>
-              <RatingStars value={form.rating} onChange={(v) => set('rating', v)} />
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label className="mb-1 block text-sm font-medium text-ink">Calificación</label>
+                <RatingStars value={form.rating} onChange={(v) => set('rating', v)} />
+              </div>
+              <div>
+                <label className="mb-1 block text-sm font-medium text-ink">
+                  Fecha en que lo terminaste
+                </label>
+                <input
+                  type="date"
+                  className={inputClass}
+                  value={form.finished_at ? form.finished_at.slice(0, 10) : ''}
+                  onChange={(e) =>
+                    set('finished_at', e.target.value ? new Date(e.target.value).toISOString() : null)
+                  }
+                />
+              </div>
             </div>
           )}
 
