@@ -1,178 +1,78 @@
-<div align="center">
+# Mi Biblioteca
 
-# 📚 Mi Biblioteca
+Inventario web de tu biblioteca personal: qué tienes por leer y en qué orden, qué ya leíste y cuánto te gustó, y qué quieres comprar. Es un catálogo, no un lector.
 
-**Una app web para catalogar, ordenar y seguir mi biblioteca física personal.**
+**Demo:** https://biblioteca-digital-dusky.vercel.app (pide cuenta; el hosting gratuito puede tardar unos segundos en responder)
 
-No es un lector digital: es el inventario inteligente de los libros que tengo en la estantería —
-qué falta por leer y en qué orden, qué ya leí y cuánto me gustó, y qué quiero comprar.
-
-![React](https://img.shields.io/badge/React-18-149ECA?logo=react&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite-5-646CFF?logo=vite&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind-3-38BDF8?logo=tailwindcss&logoColor=white)
-![Supabase](https://img.shields.io/badge/Supabase-Postgres-3ECF8E?logo=supabase&logoColor=white)
-![PWA](https://img.shields.io/badge/PWA-instalable-5A0FC8?logo=pwa&logoColor=white)
-
-</div>
-
----
-
-## ✨ Características
-
-- **📚 Pila de lectura ordenada** — los libros "por leer" reflejan el orden físico de la
-  estantería y se reordenan con **drag-and-drop** (funciona con mouse y táctil).
-- **📖 Sagas inteligentes** — los tomos de una saga se agrupan, se mueven como un bloque y se
-  leen en orden. Si te falta un tomo anterior, se marca con ⚠ y al conseguirlo se inserta en su
-  lugar exacto.
-- **⭐ Calificación de leídos** — puntúa de 1 a 5 estrellas y ordena por gusto.
-- **🛒 Lista de deseos** — marca si un libro es para *completar una saga* o es *nuevo*.
-- **🏛 Inventario completo** — vista global con búsqueda por título, autor, editorial o saga.
-- **🔍 Autocompletado con Open Library** — busca un libro y llena título, autor, editorial,
-  portada e ISBN de un clic. Sin API key.
-- **☁️ Sincronizado** — la misma biblioteca en el celular y en el PC (Supabase).
-- **📱 Instalable (PWA)** — "Agregar a pantalla de inicio" y se comporta como app nativa.
-- **💾 Respaldo** — exporta e importa toda la colección en JSON.
-
-## 🧱 Stack
-
-| Capa | Tecnología |
+| Escritorio | Móvil |
 |---|---|
-| Frontend | React 18 · Vite · TypeScript |
-| Estilos | Tailwind CSS |
-| Estado de servidor | TanStack Query (optimistic updates) |
-| Drag & drop | dnd-kit |
-| Backend / DB | Supabase (PostgreSQL + REST) |
-| Metadatos de libros | Open Library API |
-| Distribución | PWA (`vite-plugin-pwa`) · Vercel |
+| ![Pila por leer en escritorio](docs/escritorio.png) | ![Pila por leer en móvil](docs/movil.png) |
 
-> Construida íntegramente sobre *free tiers*: **costo de operación $0**.
+## Qué resuelve
 
-## 🚀 Puesta en marcha
+- **Pila por leer ordenada**, con drag-and-drop (mouse y táctil). Las sagas se agrupan, se mueven como bloque y se leen por tomo; se avisa si falta el tomo anterior.
+- **Leídos** con calificación de 1 a 5, fecha de lectura y estadísticas.
+- **Quiero comprar**, con motivo (completar saga o libro nuevo) y enlaces a librerías.
+- **Colección**: búsqueda por título, autor, editorial o saga; filtros por estado, formato (físico, digital) y etiquetas.
+- Autocompletado con Open Library, escaneo de ISBN con la cámara, foto de portada y sinopsis.
+- Compartir un libro como recomendación (enlace público) y biblioteca pública por usuario en `/u/:username`.
+- Modo oscuro, respaldo e importación en JSON, PWA instalable con shell disponible sin conexión.
 
-### Requisitos
+## Stack
 
-- Node 18+ y `pnpm`
-- Una cuenta gratuita de [Supabase](https://supabase.com)
+React 18, Vite 5, TypeScript, Tailwind 3, TanStack Query, dnd-kit, Supabase (Postgres, Auth, Storage), `vite-plugin-pwa`, Vitest + Testing Library. Deploy en Vercel.
 
-### 1. Instalar dependencias
+## Modelo de datos y RLS
+
+| Tabla | Contenido | Acceso |
+|---|---|---|
+| `books` | un registro por libro: estado (`to_read`, `read`, `want_to_buy`), posición, saga y tomo, calificación, formato, etiquetas, `is_public` | cada usuario lee y escribe solo los suyos; cualquiera puede leer los marcados `is_public` |
+| `profiles` | usuario, nombre y bio; lo crea un trigger al registrarse | lectura pública, edición solo del dueño |
+| `shares` | instantánea de un libro compartido, con token | el dueño gestiona los suyos; la lectura pública es solo por token, mediante la función `get_shared_book` |
+| `storage` (portadas) | imágenes de portada | lectura pública, escritura solo del dueño |
+
+El cliente usa únicamente la anon key; la service role no se usa ni se versiona. Las migraciones están en [`supabase/`](./supabase) y se corren en orden numérico.
+
+## Cómo correrlo
+
+Requisitos: Node 20+, pnpm y un proyecto de Supabase.
 
 ```bash
 pnpm install
-```
-
-### 2. Configurar la base de datos
-
-En tu proyecto Supabase → **SQL Editor**, ejecuta en orden:
-
-1. [`supabase/schema.sql`](./supabase/schema.sql) — crea la tabla `books` y las políticas RLS.
-2. [`supabase/seed.sql`](./supabase/seed.sql) — carga la colección inicial.
-
-### 3. Variables de entorno
-
-```bash
-cp .env.example .env
-```
-
-```env
-VITE_SUPABASE_URL=https://tu-proyecto.supabase.co
-VITE_SUPABASE_ANON_KEY=tu-publishable-key
-```
-
-> Las credenciales están en **Project Settings → API**.
-
-### 4. Desarrollo
-
-```bash
+cp .env.example .env      # VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY
 pnpm dev
 ```
 
-El buscador de Open Library funciona aunque Supabase no esté configurado; la persistencia
-requiere el `.env`.
-
-### 5. Build de producción
+En el SQL Editor de Supabase corre `schema.sql`, luego `02_...` a `09_...` en orden. `seed.sql` es opcional y carga 33 libros de ejemplo. En Auth activa correo y contraseña y desactiva la confirmación por correo, o la app no podrá registrar usuarios.
 
 ```bash
-pnpm build && pnpm preview
+pnpm typecheck
+pnpm test
+pnpm build
 ```
 
-## ☁️ Despliegue (Vercel)
+## Estado
 
-1. Importa el repositorio en [Vercel](https://vercel.com) (detecta **Vite** automáticamente).
-2. Agrega `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` en *Environment Variables*.
-3. **Deploy**. Cada `git push` redepliega solo.
+- Funciona: registro e inicio de sesión, las cinco vistas, búsqueda y filtros, reordenar, compartir, PWA y vista móvil. CI en GitHub Actions (typecheck, test, build).
+- Pruebas: 16 con Vitest y Supabase mockeado (búsqueda y filtros, agrupación de sagas, marcar como leído, reordenar). No hay pruebas end-to-end automatizadas; el recorrido en navegador se hizo a mano con la red mockeada.
+- Sin recuperación de contraseña: depende de enviar correo y el proyecto no tiene SMTP.
+- El bundle principal pesa unos 535 kB (157 kB gzip); falta dividirlo por rutas.
 
-## 🔑 Activar la v2.0 (cuentas + multiusuario)
+## Licencia
 
-> El orden importa: la migración SQL cambia las políticas de acceso. Si la corres **antes** de
-> desplegar el frontend nuevo, la v1.0 abierta deja de funcionar. Haz los pasos en este orden.
+MIT
 
-### 1. Configurar Supabase Auth (Dashboard)
+<details>
+<summary>English summary</summary>
 
-Autenticación por **correo + contraseña** (sin envío de correos → no requiere dominio ni SMTP):
+**Mi Biblioteca** is a web inventory for a personal book collection: a reading queue you can reorder by drag and drop (series stay together and are read in order), a read list with ratings and stats, a wishlist, and a searchable collection with status, format and tag filters. It also offers Open Library autofill, ISBN scanning, shareable recommendation links, public per-user libraries, dark mode, JSON backup and an installable PWA whose shell works offline.
 
-- **Authentication → Providers → Email**: *Enabled*, y **desactiva "Confirm email"** (el usuario
-  queda activo al instante, sin correo de confirmación).
-- **Authentication → URL Configuration → Site URL**: `https://biblioteca-digital-dusky.vercel.app`.
+**Stack:** React 18, Vite, TypeScript, Tailwind, TanStack Query, Supabase (Postgres, Auth, Storage), Vitest, Vercel.
 
-> Sin verificación de correo no hay recuperación de contraseña (ese flujo necesita enviar email).
-> Si en el futuro consigues un dominio, puedes añadir SMTP y activar magic link / reset.
+**Data and security:** each user reads and writes only their own rows (`books`, `profiles`, `shares`, cover storage); only books flagged `is_public` and profiles are publicly readable, and shares are readable by token through a function. Only the anon key is used client-side.
 
-### 2. Desplegar el frontend v2.0
+**Run it:** `pnpm install`, copy `.env.example` to `.env`, run the SQL files in `supabase/` in order, then `pnpm dev`. Checks: `pnpm typecheck`, `pnpm test`, `pnpm build`.
 
-`git push` → Vercel redespliega. La app ahora pide login.
+**Status:** works end to end; 16 unit/component tests with Supabase mocked; no automated E2E; no password reset (no SMTP); the main bundle is about 535 kB and not yet code-split.
 
-### 3. Correr la migración
-
-En **SQL Editor**, ejecuta [`supabase/02_auth_multiuser.sql`](./supabase/02_auth_multiuser.sql)
-(agrega `user_id`, la tabla `profiles`, el trigger y las políticas RLS por usuario).
-
-### 4. Iniciar sesión y migrar tu biblioteca
-
-1. Entra con tu correo (magic link) y elige tu usuario.
-2. En **SQL Editor**, ejecuta [`supabase/03_migrate_v1_data.sql`](./supabase/03_migrate_v1_data.sql)
-   reemplazando el email por el tuyo. Eso asigna los libros de la v1.0 a tu cuenta.
-
-Verifica con `select count(*) from books where user_id is null;` → debe dar **0**.
-
-## 🗂 Estructura
-
-```
-src/
-├─ lib/          # cliente Supabase, Open Library, respaldo, agrupación de sagas
-├─ types/        # modelo de datos
-├─ hooks/        # data fetching y mutaciones (TanStack Query)
-├─ components/   # piezas de UI reutilizables
-├─ sections/     # las 4 vistas: Por leer · Leídos · Quiero comprar · Colección
-└─ App.tsx       # shell, navegación y orquestación
-supabase/        # schema.sql + seed.sql
-```
-
-## 📐 Reglas de negocio
-
-- El orden de **Por leer** refleja el orden físico en la estantería.
-- Las sagas (`saga_name`) se agrupan, se mueven en bloque y se ordenan por `saga_volume`.
-- Un tomo con tomo anterior faltante se marca con `missing_prev`; al agregar el faltante, entra
-  automáticamente antes del que ya tenías.
-- El nombre de la saga se elige de una lista para evitar duplicados por errores de tipeo.
-
-## 🔐 Seguridad
-
-La **v1.0** es de uso personal: usa la *publishable key* de Supabase con RLS permisivo, sin
-login. Apropiado para datos no sensibles (una lista de libros).
-
-> **Roadmap v2.0** — salida a público: autenticación con Supabase Auth, políticas RLS por
-> usuario y soporte multiusuario.
-
-## 🗺 Roadmap
-
-- [x] v1.0 — biblioteca personal con sincronización y PWA
-- [ ] v2.0 — autenticación y multiusuario
-- [ ] Estadísticas de lectura (libros/año, autores favoritos)
-- [ ] Escaneo de ISBN con la cámara
-
----
-
-<div align="center">
-<sub>Proyecto personal · construido con ☕ y demasiados libros sin leer.</sub>
-</div>
+</details>

@@ -8,7 +8,7 @@
 -- ============================================================
 
 update books
-set user_id = (select id from auth.users where email = 'camiloarinconc@gmail.com')
+set user_id = (select id from auth.users where email = 'tu@correo.com')
 where user_id is null;
 
 -- Verificación: no debería quedar ningún libro sin dueño.

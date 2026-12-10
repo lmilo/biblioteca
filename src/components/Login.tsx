@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { ActionButton } from './ActionButton'
+import { Icon } from './Icon'
 
 const inputClass =
   'w-full rounded-md border border-muted/40 bg-field px-3 py-2 text-sm outline-none focus:border-shelf focus:ring-1 focus:ring-shelf'
@@ -49,7 +50,7 @@ export function Login() {
     <div className="flex min-h-full items-center justify-center px-4 py-12">
       <div className="w-full max-w-sm">
         <div className="mb-6 text-center">
-          <div className="mb-3 text-4xl">📚</div>
+          <Icon name="books" className="mx-auto mb-3 h-10 w-10 text-shelf" />
           <h1 className="font-serif text-2xl font-semibold text-shelf">Mi Biblioteca</h1>
           <p className="mt-1 text-sm text-ink/60">Tu biblioteca física, organizada.</p>
         </div>

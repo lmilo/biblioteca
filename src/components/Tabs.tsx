@@ -1,13 +1,14 @@
 import type { BookStatus } from '../types/book'
+import { Icon, type IconName } from './Icon'
 
 export type Tab = BookStatus | 'collection' | 'stats'
 
-export const TABS: { id: Tab; label: string; icon: string }[] = [
-  { id: 'to_read', label: 'Por leer', icon: '📚' },
-  { id: 'read', label: 'Leídos', icon: '✓' },
-  { id: 'want_to_buy', label: 'Quiero comprar', icon: '🛒' },
-  { id: 'collection', label: 'Colección', icon: '🏛' },
-  { id: 'stats', label: 'Stats', icon: '📊' },
+export const TABS: { id: Tab; label: string; icon: IconName }[] = [
+  { id: 'to_read', label: 'Por leer', icon: 'books' },
+  { id: 'read', label: 'Leídos', icon: 'check' },
+  { id: 'want_to_buy', label: 'Quiero comprar', icon: 'cart' },
+  { id: 'collection', label: 'Colección', icon: 'library' },
+  { id: 'stats', label: 'Stats', icon: 'chart' },
 ]
 
 interface Props {
@@ -30,7 +31,7 @@ export function Tabs({ active, onChange, counts }: Props) {
               isActive ? 'bg-shelf text-paper shadow-book' : 'text-ink/70 hover:bg-ink/5'
             }`}
           >
-            <span aria-hidden>{tab.icon}</span>
+            <Icon name={tab.icon} />
             <span>{tab.label}</span>
             {counts[tab.id] !== undefined && (
               <span

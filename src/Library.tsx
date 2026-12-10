@@ -19,6 +19,7 @@ import { Read } from './sections/Read'
 import { WantToBuy } from './sections/WantToBuy'
 import { Collection } from './sections/Collection'
 import { Stats } from './sections/Stats'
+import { Icon } from './components/Icon'
 
 interface Props {
   userId: string
@@ -142,19 +143,19 @@ export function Library({ userId, email }: Props) {
     <div className="min-h-full">
       <header className="sticky top-0 z-30 border-b border-shelf/15 bg-paper/90 backdrop-blur">
         <div className="mx-auto flex max-w-3xl flex-col gap-3 px-4 py-3">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-2">
             <div className="min-w-0">
               <h1 className="font-serif text-xl font-semibold leading-tight text-shelf">
                 Mi Biblioteca
               </h1>
               <p className="truncate text-xs text-muted">{displayName ?? email}</p>
             </div>
-            <div className="flex items-center gap-1">
+            <div className="flex flex-wrap items-center gap-1">
               <ActionButton onClick={() => exportBooks(books)} title="Exportar respaldo JSON">
-                ⬇ Respaldo
+                Respaldo
               </ActionButton>
               <ActionButton onClick={() => fileInput.current?.click()} title="Importar respaldo JSON">
-                ⬆ Importar
+                Importar
               </ActionButton>
               <input
                 ref={fileInput}
@@ -167,7 +168,7 @@ export function Library({ userId, email }: Props) {
                 + Agregar
               </ActionButton>
               <ActionButton onClick={toggleDark} title={dark ? 'Modo claro' : 'Modo oscuro'}>
-                {dark ? '☀️' : '🌙'}
+                <Icon name={dark ? 'sun' : 'moon'} />
               </ActionButton>
               <ActionButton onClick={() => setAccountOpen(true)} title="Mi cuenta">
                 Cuenta
@@ -187,7 +188,7 @@ export function Library({ userId, email }: Props) {
 
         {isEmpty ? (
           <div className="rounded-xl border-2 border-dashed border-shelf/30 bg-shelf/5 px-6 py-12 text-center">
-            <div className="mb-3 text-4xl">📚</div>
+            <Icon name="books" className="mx-auto mb-3 h-10 w-10 text-shelf" />
             <h2 className="font-serif text-lg font-semibold text-ink">
               ¡Bienvenido a tu biblioteca!
             </h2>

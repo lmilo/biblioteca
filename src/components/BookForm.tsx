@@ -14,6 +14,7 @@ import { ActionButton } from './ActionButton'
 import { SagaSelect } from './SagaSelect'
 import { SynopsisPreview } from './SynopsisPreview'
 import { uploadCover } from '../lib/storage'
+import { Icon } from './Icon'
 
 interface Props {
   initial?: Book | null
@@ -200,7 +201,7 @@ export function BookForm({
                 disabled={scanning}
                 className="w-full border border-shelf/30 py-2 text-sm text-shelf"
               >
-                {scanning ? 'Buscando por ISBN…' : '📷 Escanear ISBN'}
+                {scanning ? 'Buscando por ISBN…' : <><Icon name="camera" className="mr-1 h-4 w-4 align-[-3px]" />Escanear ISBN</>}
               </ActionButton>
             </>
           )}
@@ -350,7 +351,7 @@ export function BookForm({
                   onChange={handlePhoto}
                   disabled={uploading}
                 />
-                {uploading ? 'Subiendo…' : '📷 Tomar / subir foto'}
+                {uploading ? 'Subiendo…' : <><Icon name="camera" className="mr-1 h-4 w-4 align-[-3px]" />Tomar / subir foto</>}
               </label>
               {uploadError && <p className="mt-1 text-xs text-red-600">{uploadError}</p>}
             </div>

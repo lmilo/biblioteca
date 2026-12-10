@@ -58,7 +58,7 @@ export function BookCard({ book, position, dragHandle, actions, showStatus, extr
               className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800"
               title="Falta el tomo anterior de esta saga"
             >
-              ⚠ falta tomo anterior
+              Falta tomo anterior
             </span>
           )}
           {book.buy_reason && (

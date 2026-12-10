@@ -87,7 +87,7 @@ export function SharedBook() {
         Mi Biblioteca
       </a>
 
-      <p className="mt-6 text-sm text-muted">Te recomiendan este libro 📖</p>
+      <p className="mt-6 text-sm text-muted">Te recomiendan este libro</p>
 
       <article className="mt-3 rounded-2xl bg-card p-5 shadow-book">
         <div className="flex gap-4">
@@ -121,7 +121,7 @@ export function SharedBook() {
       <div className="mt-5">
         {saved ? (
           <div className="rounded-xl bg-emerald-50 p-4 text-center">
-            <p className="font-medium text-emerald-800">¡Guardado en tu lista de deseos! 🎉</p>
+            <p className="font-medium text-emerald-800">¡Guardado en tu lista de deseos!</p>
             <a href="/" className="mt-2 inline-block text-sm text-shelf underline">
               Ir a Mi Biblioteca
             </a>

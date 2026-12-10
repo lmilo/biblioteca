@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import type { Book } from '../types/book'
 import { BookCard } from './BookCard'
+import { Icon } from './Icon'
 
 interface Props {
   name: string
@@ -15,7 +16,7 @@ export function SagaGroup({ name, books, dragHandle, renderActions }: Props) {
     <section className="rounded-xl border-2 border-dashed border-shelf/30 bg-shelf/5 p-2">
       <header className="flex items-center gap-2 px-1 pb-2">
         {dragHandle}
-        <h3 className="font-serif text-sm font-semibold text-shelf">📖 {name}</h3>
+        <h3 className="font-serif text-sm font-semibold text-shelf"><Icon name="book" className="mr-1 h-4 w-4 align-[-2px]" />{name}</h3>
         <span className="text-xs text-muted">
           saga · {books.length} {books.length === 1 ? 'tomo' : 'tomos'} · se lee en orden
         </span>
